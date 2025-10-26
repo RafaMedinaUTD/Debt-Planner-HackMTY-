@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debt Planner - Optimización Financiera</title>
+    <!-- Carga de Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter para un look moderno y limpio -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Fondo suave */
+            transition: all 0.3s ease-in-out;
+        }
+        .card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 1rem;
+        }
+        .input-field {
+            border: 2px solid #e2e8f0;
+            transition: border-color 0.3s;
+        }
+        .input-field:focus {
+            border-color: #10b981; /* Color verde esmeralda de Tailwind */
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Mensaje de Notificación Global (para errores y éxito) -->
+    <div id="notification" class="fixed top-4 right-4 p-3 bg-red-600 text-white rounded-lg shadow-xl hidden z-50 transition-opacity duration-300 opacity-0"></div>
+
+    <main class="w-full max-w-4xl">
+
+        <!-- VISTA DE AUTENTICACIÓN (LOGIN/REGISTRO) -->
+        <div id="auth-view" class="flex flex-col lg:flex-row bg-white card overflow-hidden">
+            
+            <!-- Panel Lateral (70% Calificación: Diseño) -->
+            <div class="lg:w-1/2 p-8 bg-gradient-to-br from-indigo-600 to-green-500 text-white flex flex-col justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold mb-4">Debt Planner Pro 🧠</h1>
+                    <p class="text-indigo-200">¡Tu estrategia de libertad financiera en segundos!</p>
+                </div>
+                <div class="mt-8">
+                    <p class="text-2xl font-semibold leading-relaxed">"Sabrás exactamente qué pagar primero para ahorrar miles en intereses."</p>
+                    <p class="mt-4 text-sm text-indigo-200">Powered by Python & Nessie API (Simulado)</p>
+                </div>
+            </div>
+
+            <!-- Formularios de Auth -->
+            <div class="lg:w-1/2 p-8 flex flex-col justify-center">
+                
+                <!-- Contenedor de Login -->
+                <div id="login-container">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Iniciar Sesión</h2>
+                    <form id="login-form">
+                        <div class="mb-4">
+                            <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" id="login-email" class="input-field w-full p-3 rounded-lg" required>
+                        </div>
+                        <div class="mb-6">
+                            <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+                            <input type="password" id="login-password" class="input-field w-full p-3 rounded-lg" required>
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white font-semibold p-3 rounded-lg hover:bg-indigo-700 transition duration-150">
+                            Entrar
+                        </button>
+                    </form>
+                    <p class="mt-4 text-center text-sm text-gray-600">
+                        ¿No tienes cuenta? 
+                        <a href="#" class="text-indigo-600 font-medium hover:text-indigo-700" onclick="showForm('register')">Regístrate aquí</a>
+                    </p>
+                </div>
+
+                <!-- Contenedor de Registro (Inicialmente oculto) -->
+                <div id="register-container" class="hidden">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Crear Cuenta</h2>
+                    <form id="register-form">
+                        <div class="mb-4">
+                            <label for="register-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" id="register-email" class="input-field w-full p-3 rounded-lg" required>
+                        </div>
+                        <div class="mb-6">
+                            <label for="register-password" class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+                            <input type="password" id="register-password" class="input-field w-full p-3 rounded-lg" required>
+                            <p class="text-xs text-gray-500 mt-1">Mínimo 6 caracteres.</p>
+                        </div>
+                        <button type="submit" class="w-full bg-green-500 text-white font-semibold p-3 rounded-lg hover:bg-green-600 transition duration-150">
+                            Registrar
+                        </button>
+                    </form>
+                    <p class="mt-4 text-center text-sm text-gray-600">
+                        ¿Ya tienes cuenta? 
+                        <a href="#" class="text-indigo-600 font-medium hover:text-indigo-700" onclick="showForm('login')">Inicia Sesión</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- VISTA DEL PLANIFICADOR PRINCIPAL -->
+        <div id="planner-view" class="hidden p-6 bg-white card">
+            <header class="flex justify-between items-center border-b pb-4 mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">Planificador de Deudas</h2>
+                <button onclick="handleLogout()" class="bg-red-500 text-white text-sm font-semibold py-1 px-3 rounded-lg hover:bg-red-600 transition">Salir</button>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Columna 1: Entrada de Deudas y Presupuesto Extra -->
+                <div class="lg:col-span-1">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-600">1. Tus Deudas y Presupuesto</h3>
+                    
+                    <div class="flex justify-between items-center mb-4">
+                        <p class="font-medium">Deudas cargadas:</p>
+                        <button onclick="loadDebts()" class="bg-gray-200 text-gray-800 text-sm font-semibold py-1 px-3 rounded-full hover:bg-gray-300 transition">
+                            Cargar de Nessie / Simulación
+                        </button>
+                    </div>
+
+                    <!-- Lista de Deudas (Se llena con JS) -->
+                    <div id="debt-list" class="space-y-3 p-3 bg-gray-50 rounded-lg max-h-64 overflow-y-auto border">
+                        <p class="text-sm text-gray-500 text-center" id="debt-list-placeholder">Carga tus deudas para empezar.</p>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <label for="extra-budget" class="block text-md font-bold text-gray-800 mb-2">
+                            Presupuesto Extra Mensual ($)
+                        </label>
+                        <input type="number" id="extra-budget" value="100" min="0" class="input-field w-full p-2 text-lg rounded-lg bg-white" required>
+                        <p class="text-xs text-gray-600 mt-1">¿Cuánto extra puedes pagar además de tus mínimos?</p>
+                    </div>
+
+                    <div class="mt-6">
+                        <h3 class="text-xl font-semibold mb-3 text-indigo-600">2. Elige tu Estrategia</h3>
+                        <div class="flex space-x-4">
+                            <label class="flex-1 bg-white p-3 border-2 border-indigo-200 rounded-lg cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="strategy" value="avalanche" checked>
+                                <span class="font-semibold text-gray-800">Avalancha (Intereses)</span>
+                                <p class="text-xs text-gray-500">Paga la deuda con la tasa de interés más alta primero.</p>
+                            </label>
+                            <label class="flex-1 bg-white p-3 border-2 border-indigo-200 rounded-lg cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="strategy" value="snowball">
+                                <span class="font-semibold text-gray-800">Bola de Nieve (Emoción)</span>
+                                <p class="text-xs text-gray-500">Paga la deuda más pequeña primero para ganar impulso.</p>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="calculate-btn" onclick="calculateStrategy()" class="w-full mt-6 bg-green-500 text-white font-bold text-lg p-4 rounded-lg hover:bg-green-600 transition duration-200 disabled:opacity-50" disabled>
+                        Calcular Plan
+                    </button>
+                </div>
+
+                <!-- Columna 2 & 3: Resultados y Visualización -->
+                <div class="lg:col-span-2">
+                    <h3 class="text-xl font-semibold mb-3 text-indigo-600">3. Resultados y Ahorro</h3>
+
+                    <!-- Resultados Clave -->
+                    <div id="results-summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="p-4 bg-indigo-100 rounded-lg text-center">
+                            <p class="text-xs font-medium text-indigo-600">Tiempo Total (Meses)</p>
+                            <p id="total-time" class="text-3xl font-bold text-indigo-800 mt-1">--</p>
+                        </div>
+                        <div class="p-4 bg-green-100 rounded-lg text-center">
+                            <p class="text-xs font-medium text-green-600">Meses Ahorrados</p>
+                            <p id="months-saved" class="text-3xl font-bold text-green-800 mt-1">--</p>
+                        </div>
+                        <div class="p-4 bg-yellow-100 rounded-lg text-center">
+                            <p class="text-xs font-medium text-yellow-600">Intereses Ahorrados ($)</p>
+                            <p id="interest-saved" class="text-3xl font-bold text-yellow-800 mt-1">--</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Simulación Gráfica (Placeholder para Figma) -->
+                    <div class="bg-gray-100 p-6 rounded-lg border border-gray-300">
+                        <h4 class="font-bold text-lg mb-2 text-center">Visualización de Progreso </h4>
+                        <p class="text-sm text-gray-600 text-center">
+                            *Aquí se colocaría un gráfico (replicado en Figma) mostrando la línea de tiempo de pago mínimo vs. el plan Avalancha/Snowball.*
+                        </p>
+                        <div class="h-64 flex items-center justify-center text-gray-400 border-dashed border-2 mt-4">
+                            [Placeholder para Gráfico de Deuda vs. Tiempo]
+                        </div>
+                    </div>
+
+                    <!-- Plan de Pago Detallado -->
+                    <div class="mt-6">
+                        <h4 class="font-bold text-lg mb-2 text-gray-700">Plan de Pago Sugerido</h4>
+                        <div id="payment-plan-details" class="space-y-2 text-sm text-gray-700">
+                            <!-- Los detalles de las deudas pagadas se insertan aquí -->
+                            <p class="text-sm text-gray-500" id="plan-placeholder">Presiona "Calcular Plan" para ver los detalles.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // CONFIGURACIÓN CLAVE (CAMBIAR PARA EL DESPLIEGUE)
+        // **IMPORTANTE:** Cambiar 'http://localhost:5000' por la URL pública de su servidor Flask desplegado (ej: https://su-app.onrender.com)
+        const BACKEND_URL = 'http://127.0.0.1:5000';
+        
+        let activeDebts = []; // Almacena los datos de deuda cargados.
+
+        // --- Funciones de Utilidad ---
+
+        function showNotification(message, isError = true) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `fixed top-4 right-4 p-3 text-white rounded-lg shadow-xl z-50 transition-opacity duration-300 opacity-0 ${isError ? 'bg-red-600' : 'bg-green-500'}`;
+            
+            // Mostrar
+            setTimeout(() => {
+                notification.classList.remove('opacity-0');
+            }, 50);
+
+            // Ocultar automáticamente
+            setTimeout(() => {
+                notification.classList.add('opacity-0');
+                setTimeout(() => notification.classList.add('hidden'), 300);
+            }, 4000);
+            notification.classList.remove('hidden');
+        }
+
+        function showView(viewId) {
+            document.getElementById('auth-view').classList.add('hidden');
+            document.getElementById('planner-view').classList.add('hidden');
+            document.getElementById(viewId).classList.remove('hidden');
+        }
+
+        function checkAuth() {
+            // Verifica si hay una sesión activa (email en session storage)
+            if (sessionStorage.getItem('user_email')) {
+                showView('planner-view');
+            } else {
+                showView('auth-view');
+            }
+        }
+        
+        // --- 1. Autenticación y Carga de Vistas ---
+
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    sessionStorage.setItem('user_email', data.email);
+                    showNotification("Registro exitoso. ¡Bienvenido!", false);
+                    showView('planner-view');
+                } else {
+                    showNotification(data.message || "Error al registrar.");
+                }
+
+            } catch (error) {
+                showNotification("Error de red. Asegúrate de que el servidor Flask esté corriendo.");
+            }
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    sessionStorage.setItem('user_email', data.email);
+                    showNotification("Login exitoso.", false);
+                    showView('planner-view');
+                } else {
+                    showNotification(data.message || "Error al iniciar sesión.");
+                }
+
+            } catch (error) {
+                showNotification("Error de red. Asegúrate de que el servidor Flask esté corriendo.");
+            }
+        });
+
+        function handleLogout() {
+            fetch(`${BACKEND_URL}/logout`, { method: 'POST' })
+                .then(() => {
+                    sessionStorage.removeItem('user_email');
+                    showNotification("Sesión cerrada correctamente.", false);
+                    showView('auth-view');
+                    document.getElementById('login-container').classList.remove('hidden');
+                    document.getElementById('register-container').classList.add('hidden');
+                })
+                .catch(() => {
+                    showNotification("Error al cerrar sesión. Forzando cierre local.");
+                    sessionStorage.removeItem('user_email');
+                    showView('auth-view');
+                });
+        }
+        
+        function showForm(form) {
+            document.getElementById('login-container').classList.toggle('hidden', form === 'register');
+            document.getElementById('register-container').classList.toggle('hidden', form === 'login');
+        }
+
+        // --- 2. Funciones de Planificador ---
+
+        async function loadDebts() {
+            const listElement = document.getElementById('debt-list');
+            listElement.innerHTML = '<p class="text-center text-indigo-500">Cargando deudas...</p>';
+            document.getElementById('calculate-btn').disabled = true;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/get_debts`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.status === 401) {
+                    showNotification("Sesión expirada. Por favor, vuelve a iniciar sesión.");
+                    handleLogout();
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Respuesta no ok del servidor");
+                }
+                
+                activeDebts = await response.json();
+                renderDebtList(activeDebts);
+                document.getElementById('calculate-btn').disabled = activeDebts.length === 0;
+
+            } catch (error) {
+                console.error("Error al cargar deudas:", error);
+                listElement.innerHTML = '<p class="text-sm text-red-500 text-center">Error al conectar con el servidor. Verifica BACKEND_URL y CORS.</p>';
+            }
+        }
+
+        function renderDebtList(debts) {
+            const listElement = document.getElementById('debt-list');
+            listElement.innerHTML = ''; 
+
+            if (debts.length === 0) {
+                listElement.innerHTML = '<p class="text-sm text-gray-500 text-center">No se encontraron deudas.</p>';
+                return;
+            }
+
+            debts.forEach(debt => {
+                const item = document.createElement('div');
+                item.className = 'flex justify-between items-center text-gray-700 border-b pb-1 last:border-b-0';
+                item.innerHTML = `
+                    <span class="font-medium truncate">${debt.name}</span>
+                    <div class="text-right">
+                        <span class="block text-sm font-semibold">$${debt.balance.toFixed(2)}</span>
+                        <span class="block text-xs text-gray-500">${(debt.interest_rate * 100).toFixed(1)}% | Min: $${debt.min_payment.toFixed(2)}</span>
+                    </div>
+                `;
+                listElement.appendChild(item);
+            });
+        }
+
+        async function calculateStrategy() {
+            if (activeDebts.length === 0) {
+                showNotification("Carga las deudas primero.", true);
+                return;
+            }
+
+            const strategy = document.querySelector('input[name="strategy"]:checked').value;
+            const extraBudget = parseFloat(document.getElementById('extra-budget').value) || 0;
+            const calculateBtn = document.getElementById('calculate-btn');
+
+            calculateBtn.textContent = "Calculando...";
+            calculateBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/calculate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ strategy, extra_budget: extraBudget, debts: activeDebts })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Fallo en la respuesta del cálculo.");
+                }
+
+                const results = await response.json();
+                renderResults(results);
+                showNotification(`Plan ${strategy === 'avalanche' ? 'Avalancha' : 'Bola de Nieve'} calculado.`, false);
+
+            } catch (error) {
+                showNotification("Error al calcular la estrategia. Verifica la consola.");
+                console.error("Error de cálculo:", error);
+            } finally {
+                calculateBtn.textContent = "Calcular Plan";
+                calculateBtn.disabled = false;
+            }
+        }
+
+        function renderResults(results) {
+            // Actualizar resumen
+            document.getElementById('total-time').textContent = `${results.total_time_months}`;
+            document.getElementById('months-saved').textContent = `${results.months_saved}`;
+            document.getElementById('interest-saved').textContent = `$${results.interest_saved_dollars.toFixed(2)}`;
+
+            // Actualizar plan detallado
+            const planDetails = document.getElementById('payment-plan-details');
+            planDetails.innerHTML = '';
+
+            if (results.payment_plan && results.payment_plan.length > 0) {
+                results.payment_plan.forEach(item => {
+                    const detail = document.createElement('p');
+                    detail.className = 'p-2 bg-white rounded-md border border-gray-200';
+                    detail.innerHTML = `
+                        <span class="font-bold text-green-600">Mes ${item.month_paid}:</span> Deuda <span class="font-medium">${item.debt}</span> PAGADA. El mínimo se redirige.
+                    `;
+                    planDetails.appendChild(detail);
+                });
+            } else {
+                planDetails.innerHTML = '<p class="text-sm text-red-500">Aún con el presupuesto extra, el tiempo es muy largo (más de 10 años en la simulación).</p>';
+            }
+        }
+
+        // Inicializar la aplicación al cargar la página
+        window.onload = checkAuth;
+
+    </script>
+</body>
+</html>
